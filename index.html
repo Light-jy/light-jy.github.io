@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Light-jy 的日常小站 ✨</title>
+  <meta name="description" content="你好，我是 Light-jy！欢迎来到我的轻松日常小站，记录灵感、折腾小工具，顺便抽一张今日小签。" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%23FFD166' stroke='%23E87A5D' stroke-width='4'/><circle cx='23' cy='28' r='3' fill='%232E2620'/><circle cx='41' cy='28' r='3' fill='%232E2620'/><path d='M24 38 Q32 45 40 38' stroke='%232E2620' stroke-width='3' stroke-linecap='round' fill='none'/></svg>" />
+  <style>
+    :root {
+      --bg: #FAF6F0;
+      --bg-accent-1: rgba(255, 212, 121, 0.34);
+      --bg-accent-2: rgba(232, 122, 93, 0.16);
+      --bg-accent-3: rgba(107, 158, 120, 0.16);
+      --surface: #FFFFFF;
+      --surface-soft: #FFF9F2;
+      --border: #EFE3D4;
+      --ink: #2E2620;
+      --ink-muted: #6E5E53;
+      --coral: #E87A5D;
+      --coral-hover: #D9684B;
+      --sun: #F6C453;
+      --sage: #6B9E78;
+      --sage-soft: #EEF6F0;
+      --shadow: 0 10px 30px rgba(84, 58, 38, 0.07);
+      --shadow-hover: 0 14px 34px rgba(84, 58, 38, 0.12);
+      --radius: 22px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1E1A17;
+      --bg-accent-1: rgba(246, 196, 83, 0.12);
+      --bg-accent-2: rgba(232, 122, 93, 0.12);
+      --bg-accent-3: rgba(107, 158, 120, 0.12);
+      --surface: #29231F;
+      --surface-soft: #322B26;
+      --border: #3E352E;
+      --ink: #F5ECE2;
+      --ink-muted: #BCAEA2;
+      --coral: #F08B6E;
+      --coral-hover: #E87A5D;
+      --sun: #F6C453;
+      --sage: #82B990;
+      --sage-soft: rgba(130, 185, 144, 0.14);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      --shadow-hover: 0 16px 38px rgba(0, 0, 0, 0.38);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.65;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Warm ambient background blobs */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.9;
+      animation: floatBlob 14s ease-in-out infinite alternate;
+    }
+    .blob-1 {
+      width: 420px;
+      height: 420px;
+      background: var(--bg-accent-1);
+      top: -120px;
+      right: -80px;
+    }
+    .blob-2 {
+      width: 360px;
+      height: 360px;
+      background: var(--bg-accent-2);
+      bottom: -100px;
+      left: -80px;
+      animation-delay: -5s;
+    }
+    .blob-3 {
+      width: 280px;
+      height: 280px;
+      background: var(--bg-accent-3);
+      top: 45%;
+      left: 55%;
+      animation-delay: -9s;
+    }
+
+    @keyframes floatBlob {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(24px, -18px) scale(1.06); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      color: var(--ink-muted);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--sage);
+      box-shadow: 0 0 0 4px var(--sage-soft);
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .theme-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.07);
+    }
+
+    /* Hero card */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 36px 34px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 28px;
+      align-items: center;
+      margin-bottom: 22px;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .greeting-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--coral);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 5px 13px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: clamp(28px, 4.5vw, 40px);
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      font-size: 16px;
+      color: var(--ink-muted);
+      max-width: 560px;
+      margin-bottom: 22px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--coral);
+      color: #FFFFFF;
+      box-shadow: 0 8px 18px rgba(232, 122, 93, 0.28);
+    }
+    .btn-primary:hover {
+      background: var(--coral-hover);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    .sun-avatar {
+      width: 124px;
+      height: 124px;
+      cursor: pointer;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      user-select: none;
+    }
+    .sun-avatar:hover {
+      transform: rotate(12deg) scale(1.06);
+    }
+
+    /* Bento grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, background-color 0.3s ease, border-color 0.3s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--ink-muted);
+      border: 1px solid var(--border);
+    }
+
+    /* Daily Fortune Card */
+    .fortune-box {
+      background: var(--surface-soft);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      margin-bottom: 16px;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .fortune-box.switching {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    .fortune-text {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .fortune-sub {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    /* Interest tags */
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .tag {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      user-select: none;
+    }
+    .tag:hover {
+      border-color: var(--coral);
+      transform: translateY(-1px);
+    }
+    .tag.active {
+      background: var(--coral);
+      color: #FFFFFF;
+      border-color: var(--coral);
+    }
+    .tag-note {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      min-height: 22px;
+    }
+
+    /* Milestones list */
+    .checklist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      font-size: 14.5px;
+    }
+    .check-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .check-done {
+      background: var(--sage-soft);
+      color: var(--sage);
+    }
+    .check-wip {
+      background: rgba(246, 196, 83, 0.24);
+      color: #C78A1A;
+    }
+
+    /* Mini Cozy Timer */
+    .timer-display {
+      font-size: 40px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      text-align: center;
+      padding: 12px 0 14px;
+      color: var(--ink);
+    }
+    .timer-modes {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .mode-chip {
+      font-size: 13px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .mode-chip.active {
+      background: var(--sage);
+      color: #FFFFFF;
+      border-color: var(--sage);
+    }
+    .timer-controls {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+    .timer-controls .btn {
+      padding: 9px 18px;
+      font-size: 14px;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 34px;
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+    footer a {
+      color: var(--coral);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Floating confetti emoji */
+    .pop-emoji {
+      position: fixed;
+      font-size: 22px;
+      pointer-events: none;
+      z-index: 99;
+      animation: popUp 1.1s ease-out forwards;
+    }
+    @keyframes popUp {
+      0% { transform: translate(0, 0) scale(0.7); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(1.25); opacity: 0; }
+    }
+
+    @media (max-width: 760px) {
+      .hero {
+        grid-template-columns: 1fr;
+        text-align: left;
+        padding: 26px 22px;
+      }
+      .sun-avatar {
+        width: 92px;
+        height: 92px;
+        order: -1;
+      }
+      .span-7, .span-5, .span-6 {
+        grid-column: span 12;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <main class="container">
+    <!-- Top bar -->
+    <div class="topbar">
+      <div class="status-pill">
+        <span class="dot"></span>
+        <span id="clockText">正在加载时间...</span>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换明暗主题">
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">夜间台灯</span>
+      </button>
+    </div>
+
+    <!-- Hero -->
+    <section class="hero">
+      <div>
+        <div class="greeting-tag" id="greetingTag">☀️ 你好呀，欢迎来串门</div>
+        <h1>我是 Light-jy ✨</h1>
+        <p>
+          这是我的第一个在线个人小站！平时喜欢探索 AI、折腾顺手的小工具，也会在这里慢慢记录一些日常灵感和学习足迹。别拘束，随便点点看看吧。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://github.com/Light-jy" target="_blank" rel="noopener noreferrer">
+            <span>前往我的 GitHub</span>
+            <span>↗</span>
+          </a>
+          <button class="btn btn-secondary" id="hiBtn" type="button">
+            <span>打个招呼 👋</span>
+            <span id="hiCount" style="opacity: 0.78; font-size: 13px;">(0)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Smiling Sun SVG -->
+      <svg class="sun-avatar" id="sunAvatar" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" title="点我一下试试！">
+        <g stroke="#F2AE4B" stroke-width="5" stroke-linecap="round">
+          <line x1="70" y1="8" x2="70" y2="21"/>
+          <line x1="70" y1="119" x2="70" y2="132"/>
+          <line x1="8" y1="70" x2="21" y2="70"/>
+          <line x1="119" y1="70" x2="132" y2="70"/>
+          <line x1="26" y1="26" x2="35" y2="35"/>
+          <line x1="105" y1="105" x2="114" y2="114"/>
+          <line x1="114" y1="26" x2="105" y2="35"/>
+          <line x1="35" y1="105" x2="26" y2="114"/>
+        </g>
+        <circle cx="70" cy="70" r="40" fill="#FFD166" stroke="#F4A261" stroke-width="3.5"/>
+        <circle cx="57" cy="65" r="3.6" fill="#3D312A"/>
+        <circle cx="83" cy="65" r="3.6" fill="#3D312A"/>
+        <ellipse cx="49" cy="74" rx="5.2" ry="3" fill="#F28482" fill-opacity="0.58"/>
+        <ellipse cx="91" cy="74" rx="5.2" ry="3" fill="#F28482" fill-opacity="0.58"/>
+        <path d="M 60 76 Q 70 85 80 76" stroke="#3D312A" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+      </svg>
+    </section>
+
+    <!-- Bento Grid -->
+    <section class="grid">
+      <!-- Daily Fortune -->
+      <article class="card span-7">
+        <div class="card-header">
+          <h2 class="card-title">🍀 今日小签</h2>
+          <span class="badge">随手一抽</span>
+        </div>
+        <div class="fortune-box" id="fortuneBox">
+          <div class="fortune-text" id="fortuneText">先喝一口温水，今天的好运正在加载中 💧</div>
+          <div class="fortune-sub" id="fortuneSub">小贴士 · 点下面按钮换一张新签</div>
+        </div>
+        <button class="btn btn-secondary" id="drawFortuneBtn" type="button">
+          ✨ 再抽一张小签
+        </button>
+      </article>
+
+      <!-- Interest Tags -->
+      <article class="card span-5">
+        <div class="card-header">
+          <h2 class="card-title">🎨 我感兴趣的事</h2>
+          <span class="badge">可点击</span>
+        </div>
+        <div class="tags" id="tagList">
+          <button class="tag active" type="button" data-note="用 AI 把重复繁琐的事情变轻松，省出时间做喜欢的事！">🤖 AI 效率工具</button>
+          <button class="tag" type="button" data-note="从零开始把小想法变成能跑起来的小项目，超有成就感。">🛠️ 折腾小项目</button>
+          <button class="tag" type="button" data-note="不赶时间的时候，一杯热饮配一段安静时光最舒服。">☕ 轻松慢生活</button>
+          <button class="tag" type="button" data-note="好记性不如随时记下来，一点点攒起自己的知识库。">📝 灵感笔记</button>
+          <button class="tag" type="button" data-note="世界很大，保持好奇心本身就是一件很酷的事。">🌿 保持好奇</button>
+        </div>
+        <p class="tag-note" id="tagNote">用 AI 把重复繁琐的事情变轻松，省出时间做喜欢的事！</p>
+      </article>
+
+      <!-- Milestones -->
+      <article class="card span-6">
+        <div class="card-header">
+          <h2 class="card-title">📌 最近的小足迹</h2>
+          <span class="badge">持续更新</span>
+        </div>
+        <ul class="checklist">
+          <li class="check-item">
+            <span class="check-icon check-done">✓</span>
+            <span>注册了专属 GitHub 账号 <strong>Light-jy</strong></span>
+          </li>
+          <li class="check-item">
+            <span class="check-icon check-done">✓</span>
+            <span>配好了电脑上的 Git 与 GitHub 环境</span>
+          </li>
+          <li class="check-item">
+            <span class="check-icon check-done">✓</span>
+            <span>上线了第一个个人主页和小网页</span>
+          </li>
+          <li class="check-item">
+            <span class="check-icon check-wip">🌱</span>
+            <span>下一步：做出第一个提升日常效率的小工具</span>
+          </li>
+        </ul>
+      </article>
+
+      <!-- Mini Focus / Break Timer -->
+      <article class="card span-6">
+        <div class="card-header">
+          <h2 class="card-title">⏱️ 摸鱼 / 专注小计时器</h2>
+          <span class="badge" id="timerState">待命中</span>
+        </div>
+        <div class="timer-modes">
+          <button class="mode-chip active" type="button" data-mins="25">专注 25 分钟</button>
+          <button class="mode-chip" type="button" data-mins="5">小憩 5 分钟</button>
+          <button class="mode-chip" type="button" data-mins="1">测试 1 分钟</button>
+        </div>
+        <div class="timer-display" id="timerDisplay">25:00</div>
+        <div class="timer-controls">
+          <button class="btn btn-primary" id="timerStartBtn" type="button">开始</button>
+          <button class="btn btn-secondary" id="timerResetBtn" type="button">重置</button>
+        </div>
+      </article>
+    </section>
+
+    <footer>
+      Made with ☕ &amp; ✨ by <a href="https://github.com/Light-jy" target="_blank" rel="noopener noreferrer">Light-jy</a> · Hosted on GitHub Pages
+    </footer>
+  </main>
+
+  <script>
+    // 1. Live greeting & clock
+    function updateClockAndGreeting() {
+      const now = new Date();
+      const hour = now.getHours();
+      let greet = "☀️ 你好呀，欢迎来串门";
+      if (hour >= 5 && hour < 11) greet = "☀️ 早安呀，新的一天慢慢开始";
+      else if (hour >= 11 && hour < 14) greet = "🌤️ 午安，记得按时吃午饭哦";
+      else if (hour >= 14 && hour < 18) greet = "☕ 下午好，来杯提神饮品继续加油";
+      else if (hour >= 18 && hour < 23) greet = "🌙 晚上好，辛苦一天可以放松一下啦";
+      else greet = "✨ 夜深了，早点休息明天更有精神";
+
+      document.getElementById("greetingTag").textContent = greet;
+      const dateStr = now.toLocaleDateString("zh-CN", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        weekday: "short"
+      });
+      const timeStr = now.toLocaleTimeString("zh-CN", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+      document.getElementById("clockText").textContent = `${dateStr} · ${timeStr}`;
+    }
+    updateClockAndGreeting();
+    setInterval(updateClockAndGreeting, 15000);
+
+    // 2. Theme toggle
+    const themeToggle = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+    const themeLabel = document.getElementById("themeLabel");
+
+    function applyTheme(theme) {
+      if (theme === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+        themeIcon.textContent = "☀️";
+        themeLabel.textContent = "暖纸日间";
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+        themeIcon.textContent = "🌙";
+        themeLabel.textContent = "夜间台灯";
+      }
+      localStorage.setItem("light-jy-theme", theme);
+    }
+
+    const savedTheme = localStorage.getItem("light-jy-theme");
+    if (savedTheme) applyTheme(savedTheme);
+
+    themeToggle.addEventListener("click", () => {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      applyTheme(isDark ? "light" : "dark");
+    });
+
+    // 3. Confetti & Say Hi button
+    const hiBtn = document.getElementById("hiBtn");
+    const hiCountEl = document.getElementById("hiCount");
+    const sunAvatar = document.getElementById("sunAvatar");
+    let hiCount = parseInt(localStorage.getItem("light-jy-hi-count") || "0", 10);
+    hiCountEl.textContent = `(${hiCount})`;
+
+    function spawnEmojis(x, y, emojis) {
+      emojis.forEach((char) => {
+        const el = document.createElement("span");
+        el.className = "pop-emoji";
+        el.textContent = char;
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        const dx = (Math.random() - 0.5) * 140;
+        const dy = -50 - Math.random() * 90;
+        el.style.setProperty("--dx", `${dx}px`);
+        el.style.setProperty("--dy", `${dy}px`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1100);
+      });
+    }
+
+    hiBtn.addEventListener("click", (e) => {
+      hiCount += 1;
+      localStorage.setItem("light-jy-hi-count", String(hiCount));
+      hiCountEl.textContent = `(${hiCount})`;
+      spawnEmojis(e.clientX, e.clientY, ["👋", "✨", "☀️", "🎉", "🌿"]);
+    });
+
+    sunAvatar.addEventListener("click", (e) => {
+      spawnEmojis(e.clientX, e.clientY, ["☀️", "💛", "✨", "😊"]);
+    });
+
+    // 4. Daily Fortune
+    const fortunes = [
+      { text: "先做 5 分钟试试看，很多事其实没想象中那么难 ✨", sub: "行动力签 · 万事开头轻一点" },
+      { text: "记得站起来伸个懒腰，活动一下肩颈 🌿", sub: "健康小签 · 身体舒服效率才高" },
+      { text: "今天适合把一个小想法变成真实存在的作品 💡", sub: "灵感签 · 从最小版本开始就好" },
+      { text: "给自己倒一杯喜欢喝的饮品，慢慢享受这一刻 ☕", sub: "治愈签 · 放松也是正经事" },
+      { text: "慢慢来没关系，只要在往前走就已经很棒了 🐢✨", sub: "鼓励签 · 稳稳的节奏最持久" },
+      { text: "今天可能会遇到一个让你会心一笑的小惊喜 🎁", sub: "好运签 · 留意生活里的小细节" },
+      { text: "遇到卡壳的时候，不如先去散步 10 分钟 🚶", sub: "思路签 · 灵感常常在放空时出现" },
+      { text: "今晚早点放下手机，睡个踏实的好觉 🌙", sub: "晚安签 · 好睡眠是最强充电器" },
+      { text: "学会一个新技巧、认识一个新工具，今天就算赚到了 📚", sub: "成长签 · 每天进步一点点" },
+      { text: "不必追求一次完美，先上线再慢慢打磨 🚀", sub: "折腾签 · 完成比完美更重要" }
+    ];
+    let lastFortuneIdx = -1;
+    const fortuneBox = document.getElementById("fortuneBox");
+    const fortuneText = document.getElementById("fortuneText");
+    const fortuneSub = document.getElementById("fortuneSub");
+
+    document.getElementById("drawFortuneBtn").addEventListener("click", (e) => {
+      let idx;
+      do {
+        idx = Math.floor(Math.random() * fortunes.length);
+      } while (idx === lastFortuneIdx);
+      lastFortuneIdx = idx;
+
+      fortuneBox.classList.add("switching");
+      setTimeout(() => {
+        fortuneText.textContent = fortunes[idx].text;
+        fortuneSub.textContent = fortunes[idx].sub;
+        fortuneBox.classList.remove("switching");
+      }, 170);
+      spawnEmojis(e.clientX, e.clientY, ["🍀", "✨"]);
+    });
+
+    // 5. Interest tags
+    const tagList = document.getElementById("tagList");
+    const tagNote = document.getElementById("tagNote");
+    tagList.addEventListener("click", (e) => {
+      const btn = e.target.closest(".tag");
+      if (!btn) return;
+      tagList.querySelectorAll(".tag").forEach((t) => t.classList.remove("active"));
+      btn.classList.add("active");
+      tagNote.textContent = btn.dataset.note || "";
+    });
+
+    // 6. Mini Cozy Timer
+    let selectedMinutes = 25;
+    let remainingSeconds = selectedMinutes * 60;
+    let timerId = null;
+
+    const timerDisplay = document.getElementById("timerDisplay");
+    const timerStartBtn = document.getElementById("timerStartBtn");
+    const timerResetBtn = document.getElementById("timerResetBtn");
+    const timerState = document.getElementById("timerState");
+
+    function renderTimer() {
+      const m = String(Math.floor(remainingSeconds / 60)).padStart(2, "0");
+      const s = String(remainingSeconds % 60).padStart(2, "0");
+      timerDisplay.textContent = `${m}:${s}`;
+    }
+
+    function stopTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+      timerStartBtn.textContent = "开始";
+    }
+
+    document.querySelectorAll(".mode-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".mode-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        stopTimer();
+        selectedMinutes = parseInt(chip.dataset.mins, 10);
+        remainingSeconds = selectedMinutes * 60;
+        timerState.textContent = "待命中";
+        renderTimer();
+      });
+    });
+
+    timerStartBtn.addEventListener("click", () => {
+      if (timerId) {
+        stopTimer();
+        timerState.textContent = "已暂停";
+        return;
+      }
+      if (remainingSeconds <= 0) {
+        remainingSeconds = selectedMinutes * 60;
+      }
+      timerStartBtn.textContent = "暂停";
+      timerState.textContent = "计时中...";
+      timerId = setInterval(() => {
+        remainingSeconds -= 1;
+        renderTimer();
+        if (remainingSeconds <= 0) {
+          stopTimer();
+          timerState.textContent = "时间到啦 🎉";
+          spawnEmojis(window.innerWidth / 2, window.innerHeight / 2, ["🎉", "✨", "☕", "☀️", "🌿"]);
+        }
+      }, 1000);
+    });
+
+    timerResetBtn.addEventListener("click", () => {
+      stopTimer();
+      remainingSeconds = selectedMinutes * 60;
+      timerState.textContent = "待命中";
+      renderTimer();
+    });
+
+    renderTimer();
+  </script>
+</body>
+</html>
