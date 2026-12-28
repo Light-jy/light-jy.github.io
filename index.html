@@ -289,6 +289,162 @@
     .span-7 { grid-column: span 7; }
     .span-5 { grid-column: span 5; }
     .span-6 { grid-column: span 6; }
+    .span-12 { grid-column: span 12; }
+
+    /* Daily Recipe Card */
+    .recipe-header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .meal-tabs {
+      display: inline-flex;
+      gap: 6px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 999px;
+    }
+    .meal-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .meal-tab:hover {
+      color: var(--ink);
+    }
+    .meal-tab.active {
+      background: var(--coral);
+      color: #FFFFFF;
+    }
+    .recipe-body {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 18px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .recipe-body.switching {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    .recipe-dish-title {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .recipe-meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .recipe-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+    }
+    .recipe-pill.highlight {
+      background: var(--sage-soft);
+      border-color: transparent;
+      color: var(--sage);
+    }
+    .recipe-summary {
+      font-size: 14px;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+    }
+    .recipe-subhead {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      letter-spacing: 0.03em;
+      margin-bottom: 8px;
+    }
+    .ingredient-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .ingredient-chip {
+      font-size: 13px;
+      padding: 4px 11px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+    .recipe-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .recipe-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--coral);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .recipe-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .recipe-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .recipe-actions .btn {
+      padding: 9px 16px;
+      font-size: 14px;
+    }
+    .recipe-picked-note {
+      font-size: 13.5px;
+      color: var(--sage);
+      font-weight: 600;
+    }
 
     .card-header {
       display: flex;
@@ -494,8 +650,12 @@
         height: 92px;
         order: -1;
       }
-      .span-7, .span-5, .span-6 {
+      .span-7, .span-5, .span-6, .span-12 {
         grid-column: span 12;
+      }
+      .recipe-body {
+        grid-template-columns: 1fr;
+        padding: 16px;
       }
     }
   </style>
@@ -592,6 +752,43 @@
           <button class="tag" type="button" data-note="世界很大，保持好奇心本身就是一件很酷的事。">🌿 保持好奇</button>
         </div>
         <p class="tag-note" id="tagNote">用 AI 把重复繁琐的事情变轻松，省出时间做喜欢的事！</p>
+      </article>
+
+      <!-- Daily Recipe Card -->
+      <article class="card span-12">
+        <div class="card-header" style="flex-wrap: wrap;">
+          <h2 class="card-title">🍳 每日菜谱 · 今天吃点啥</h2>
+          <div class="recipe-header-right">
+            <div class="meal-tabs" id="mealTabs" role="tablist" aria-label="选择餐次">
+              <button class="meal-tab" type="button" data-meal="breakfast">☀️ 早餐</button>
+              <button class="meal-tab" type="button" data-meal="lunch">🍱 午餐</button>
+              <button class="meal-tab" type="button" data-meal="dinner">🌙 晚餐</button>
+            </div>
+            <span class="badge" id="recipeTagBadge">今日推荐</span>
+          </div>
+        </div>
+
+        <div class="recipe-body" id="recipeBody">
+          <div>
+            <div class="recipe-dish-title" id="recipeTitle">🍅 番茄滑蛋盖饭</div>
+            <div class="recipe-meta-pills" id="recipeMeta"></div>
+            <p class="recipe-summary" id="recipeSummary"></p>
+            <div class="recipe-subhead">🧺 准备食材</div>
+            <div class="ingredient-list" id="recipeIngredients"></div>
+          </div>
+          <div>
+            <div class="recipe-subhead">👩‍🍳 极简做法</div>
+            <ol class="recipe-steps" id="recipeSteps"></ol>
+          </div>
+        </div>
+
+        <div class="recipe-footer">
+          <div class="recipe-actions">
+            <button class="btn btn-secondary" id="shuffleRecipeBtn" type="button">🎲 换一道菜</button>
+            <button class="btn btn-primary" id="pickRecipeBtn" type="button">✅ 今天就吃它</button>
+          </div>
+          <span class="recipe-picked-note" id="recipePickedNote"></span>
+        </div>
       </article>
 
       <!-- Milestones -->
@@ -843,6 +1040,379 @@
     });
 
     renderTimer();
+
+    // 7. Daily Recipe Feature
+    const recipeBook = {
+      breakfast: [
+        {
+          name: "🥑 牛油果流心蛋吐司",
+          time: "10 分钟",
+          level: "超快手",
+          style: "清爽轻食",
+          summary: "外脆里嫩的吐司配上绵密牛油果和流心蛋，开启元气满满的一天。",
+          ingredients: ["全麦吐司 2片", "牛油果 半个", "鸡蛋 1个", "黑胡椒", "海盐"],
+          steps: [
+            "吐司入平底锅干烤或烤面包机烤至表面微脆。",
+            "牛油果压成粗泥，加少许海盐和黑胡椒拌匀铺在吐司上。",
+            "煎一颗溏心太阳蛋盖在上面，再撒一点现磨黑胡椒即可。"
+          ]
+        },
+        {
+          name: "🥣 皮蛋瘦肉暖胃粥",
+          time: "20 分钟",
+          level: "暖心经典",
+          style: "中式热乎",
+          summary: "绵密顺滑的一碗热粥，早上喝完胃里暖融融的，特别舒服。",
+          ingredients: ["大米 半杯", "瘦肉丝 60g", "皮蛋 1个", "姜丝", "葱花"],
+          steps: [
+            "瘦肉丝加一点点料酒、盐和淀粉抓匀，大米提前泡 10 分钟后下锅煮稠。",
+            "加入皮蛋丁和姜丝小火再煮 5 分钟，搅出香味。",
+            "下瘦肉丝快速滑散煮熟，调盐和少许白胡椒，撒葱花出锅。"
+          ]
+        },
+        {
+          name: "🥞 香蕉燕麦小松饼",
+          time: "12 分钟",
+          level: "零失败",
+          style: "微甜治愈",
+          summary: "不用额外加糖，靠成熟香蕉自带香甜，配一杯热牛奶绝了。",
+          ingredients: ["熟香蕉 1根", "即食燕麦 50g", "鸡蛋 1个", "牛奶 40ml", "蜂蜜少许"],
+          steps: [
+            "香蕉压成泥，打入鸡蛋、倒入燕麦和牛奶搅匀成浓稠面糊。",
+            "不粘锅刷薄油小火预热，舀一勺面糊煎至表面起小泡后翻面。",
+            "两面金黄出锅，淋一点蜂蜜或放几颗蓝莓点缀。"
+          ]
+        },
+        {
+          name: "🍳 葱花鸡蛋软饼",
+          time: "8 分钟",
+          level: "超快手",
+          style: "家常香味",
+          summary: "满屋葱香的松软蛋饼，卷根生菜或火腿就是完美上班早餐。",
+          ingredients: ["鸡蛋 2个", "面粉 3勺", "小葱 2根", "温水 适量", "盐少许"],
+          steps: [
+            "鸡蛋打散，加面粉、盐、葱花和少许温水调成可流动的稀面糊。",
+            "平底锅刷少许油，中小火倒入面糊轻轻晃匀摊成圆饼。",
+            "煎至定型翻面再煎 1 分钟，卷起来切段开吃。"
+          ]
+        },
+        {
+          name: "🥪 芝士火腿厚蛋三明治",
+          time: "10 分钟",
+          level: "零失败",
+          style: "饱腹满分",
+          summary: "拉丝芝士加上嫩滑厚蛋，切开横截面超治愈，扛饿一上午。",
+          ingredients: ["吐司 2片", "鸡蛋 2个", "芝士片 1片", "火腿片 2片", "生菜 2片"],
+          steps: [
+            "鸡蛋加一勺牛奶打散，小火煎成折叠厚蛋，顺便煎香火腿片。",
+            "吐司依次叠放生菜、火腿、芝士片和趁热的厚蛋。",
+            "盖上另一片吐司用保鲜膜包紧，对半切开即可享用。"
+          ]
+        },
+        {
+          name: "🍜 阳春清汤面",
+          time: "10 分钟",
+          level: "超快手",
+          style: "清爽暖胃",
+          summary: "简简单单一碗清汤面，一勺猪油或香油配葱花，朴素却极香。",
+          ingredients: ["细挂面 1把", "小青菜 几棵", "鸡蛋 1个", "生抽 1勺", "香油/猪油 少许"],
+          steps: [
+            "碗底放生抽、少许盐、香油和葱花，冲入一大勺滚烫面汤化开。",
+            "锅里水开下面条，快熟时烫几棵青菜，另煎一颗荷包蛋。",
+            "面条捞进调好味的汤碗里，码上青菜和煎蛋即可。"
+          ]
+        }
+      ],
+      lunch: [
+        {
+          name: "🍅 番茄滑蛋盖饭",
+          time: "15 分钟",
+          level: "零失败",
+          style: "酸甜下饭",
+          summary: "浓郁番茄汁裹满每一粒米饭，滑嫩鸡蛋入口即化，百吃不腻。",
+          ingredients: ["番茄 2个", "鸡蛋 3个", "米饭 1碗", "番茄酱 1勺", "葱蒜"],
+          steps: [
+            "鸡蛋加少许盐和清水打散，热油滑炒至八成熟盛出备用。",
+            "蒜末爆香，下番茄块和少许盐炒出浓汁，加 1 勺番茄酱和半勺糖提鲜。",
+            "倒回滑蛋翻炒均匀，盖在热腾腾的米饭上撒葱花开动。"
+          ]
+        },
+        {
+          name: "🍗 照烧鸡腿饭",
+          time: "22 分钟",
+          level: "下饭神器",
+          style: "咸甜焦香",
+          summary: "外皮煎得焦香微脆、内里鲜嫩多汁，淋上照烧汁瞬间光盘。",
+          ingredients: ["去骨鸡腿肉 1块", "西兰花 几朵", "生抽 2勺", "蜂蜜 1勺", "料酒 1勺"],
+          steps: [
+            "鸡腿肉鸡皮朝下小火慢煎至金黄出油，翻面煎熟。",
+            "调碗照烧汁（生抽 2 勺 + 料酒 1 勺 + 蜂蜜 1 勺 + 清水 3 勺）倒入锅中。",
+            "中火收浓汤汁，鸡腿切块配焯水西兰花码在米饭上，淋汁撒白芝麻。"
+          ]
+        },
+        {
+          name: "🥩 黑椒嫩牛炒乌冬",
+          time: "18 分钟",
+          level: "快手主食",
+          style: "浓郁喷香",
+          summary: "Q 弹乌冬面吸饱黑椒酱汁，牛肉嫩滑蔬菜爽脆，一锅搞定午饭。",
+          ingredients: ["乌冬面 1袋", "牛肉片 120g", "洋葱 半个", "青椒 1个", "黑椒酱 1.5勺"],
+          steps: [
+            "牛肉加生抽、淀粉和一点食用油腌 5 分钟，大火快炒变色盛出。",
+            "炒软洋葱丝和青椒丝，下烫散的乌冬面，加黑椒酱和少许老抽翻炒。",
+            "倒回牛肉大火翻匀 30 秒，出锅前再拧一点现磨黑胡椒。"
+          ]
+        },
+        {
+          name: "🍛 奶香土豆咖喱鸡",
+          time: "25 分钟",
+          level: "零失败",
+          style: "浓香治愈",
+          summary: "绵软土豆和浓郁咖喱是绝配，加一小口牛奶口感瞬间更丝滑。",
+          ingredients: ["鸡胸/鸡腿肉 150g", "土豆 1个", "胡萝卜 半根", "咖喱块 2块", "牛奶 30ml"],
+          steps: [
+            "鸡肉、土豆、胡萝卜切滚刀块，少油炒香至鸡肉变色。",
+            "加没过食材的清水大火烧开，转中火炖 12 分钟至土豆变软。",
+            "关小火放咖喱块融化搅匀，最后淋一点牛奶小火收浓浇在饭上。"
+          ]
+        },
+        {
+          name: "🍤 蒜蓉虾仁滑蛋",
+          time: "15 分钟",
+          level: "高蛋白",
+          style: "鲜嫩爽口",
+          summary: "弹牙大虾仁包裹在嫩滑蛋液里，鲜美不油腻，减脂期也能放心吃。",
+          ingredients: ["鲜虾仁 150g", "鸡蛋 3个", "蒜末", "葱花", "生抽/盐"],
+          steps: [
+            "虾仁用料酒、白胡椒和少许盐腌 5 分钟，蒜末爆香把虾仁煎至变红。",
+            "鸡蛋加少许盐和 1 勺水淀粉打散，倒入锅中轻轻推动。",
+            "蛋液刚刚凝固嫩滑时立刻关火，利用余温定型撒葱花即可。"
+          ]
+        },
+        {
+          name: "🌶️ 酸辣土豆丝配米饭",
+          time: "15 分钟",
+          level: "国民下饭",
+          style: "爽脆开胃",
+          summary: "清脆爽口、微酸带辣，几块钱成本就能吃出满满幸福感。",
+          ingredients: ["大土豆 1个", "干辣椒 2个", "蒜片", "陈醋 2勺", "青椒丝少许"],
+          steps: [
+            "土豆切细丝泡清水洗去多余淀粉，沥干水分。",
+            "热油爆香蒜片和干辣椒，大火倒入土豆丝快速翻炒 1 分钟。",
+            "沿锅边淋入陈醋、加盐和青椒丝快炒 30 秒出锅，脆爽喷香。"
+          ]
+        }
+      ],
+      dinner: [
+        {
+          name: "🍲 菌菇豆腐鲜蔬汤",
+          time: "18 分钟",
+          level: "轻盈暖胃",
+          style: "鲜美低负担",
+          summary: "晚上不想吃太油腻？这一锅鲜掉眉毛的菌菇豆腐汤既满足又无负担。",
+          ingredients: ["白玉菇/海鲜菇 1把", "嫩豆腐 1盒", "鸡蛋 1个", "青菜 几棵", "白胡椒粉"],
+          steps: [
+            "煎一颗荷包蛋切块，倒入开水煮出奶白汤底。",
+            "放入洗净的菌菇和豆腐块中火煮 8 分钟，让鲜味充分释放。",
+            "下青菜烫熟，加盐、白胡椒粉和几滴香油调味即可。"
+          ]
+        },
+        {
+          name: "🐟 清蒸葱油鲈鱼",
+          time: "20 分钟",
+          level: "少油健康",
+          style: "鲜嫩清甜",
+          summary: "几乎零油烟的大菜，鱼肉蒜瓣般细嫩，淋上热油激出葱香超赞。",
+          ingredients: ["鲈鱼 1条", "姜丝葱丝", "蒸鱼豉油 2勺", "料酒 1勺", "食用油 少许"],
+          steps: [
+            "鲈鱼划两刀，垫姜片淋料酒，水开后上锅大火蒸 8～10 分钟。",
+            "倒掉盘中腥水，去掉旧姜片，铺上新鲜葱丝和姜丝。",
+            "淋蒸鱼豉油，浇一勺烧热的热油“滋啦”激香即可上桌。"
+          ]
+        },
+        {
+          name: "🥬 蒜蓉西兰花炒虾仁",
+          time: "12 分钟",
+          level: "减脂友好",
+          style: "清爽快手",
+          summary: "颜色翠绿诱人、营养均衡，10 分钟搞定轻盈无压力的晚餐。",
+          ingredients: ["西兰花 半颗", "虾仁 120g", "大蒜 4瓣", "蚝油 1勺", "黑胡椒"],
+          steps: [
+            "西兰花掰小朵，沸水加少许盐焯烫 1 分钟捞出过凉水。",
+            "蒜末爆香，下腌好的虾仁炒至变红卷曲。",
+            "倒入西兰花，加 1 勺蚝油和少许黑胡椒大火翻匀出锅。"
+          ]
+        },
+        {
+          name: "🍜 番茄肥牛暖汤面",
+          time: "18 分钟",
+          level: "一锅搞定",
+          style: "酸爽过瘾",
+          summary: "下班回家来一碗热气腾腾的番茄肥牛面，连汤都想喝光。",
+          ingredients: ["肥牛卷 150g", "番茄 2个", "面条 1把", "金针菇 1小把", "生抽 1勺"],
+          steps: [
+            "番茄炒出浓汁加开水煮沸，调生抽、少许盐和白糖做汤底。",
+            "下入面条和金针菇煮熟。",
+            "最后放入焯过水的肥牛卷烫 30 秒，撒葱花连汤带面趁热吃。"
+          ]
+        },
+        {
+          name: "🍄 蚝油杏鲍菇炒鸡丁",
+          time: "16 分钟",
+          level: "家常快手",
+          style: "鲜嫩多汁",
+          summary: "杏鲍菇切小丁炒出微焦肉感，配上嫩鸡丁，香而不腻超下饭。",
+          ingredients: ["杏鲍菇 1根", "鸡胸肉 150g", "彩椒 半个", "蚝油 1.5勺", "蒜末"],
+          steps: [
+            "鸡胸肉切丁加生抽、淀粉抓匀；杏鲍菇切丁干锅煸出水分盛出。",
+            "热油滑炒鸡丁至变色，下蒜末和杏鲍菇丁一起翻炒。",
+            "加彩椒丁、蚝油和少许黑胡椒翻炒 1 分钟收汁即可。"
+          ]
+        },
+        {
+          name: "🌽 玉米排骨冬瓜汤",
+          time: "35 分钟",
+          level: "滋润家常",
+          style: "清甜解腻",
+          summary: "玉米的清甜融入排骨汤中，配两块冬瓜，晚餐喝两碗超惬意。",
+          ingredients: ["排骨 300g", "甜玉米 1根", "冬瓜 200g", "姜片", "盐少许"],
+          steps: [
+            "排骨冷水下锅加姜片料酒焯水撇浮沫，温水洗净。",
+            "排骨、玉米段和姜片加足量清水，大火烧开转小火炖 25 分钟。",
+            "放入冬瓜块再煮 8 分钟至透明，只加盐调味即可喝出原汁原味。"
+          ]
+        }
+      ]
+    };
+
+    function getTodayKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function getDefaultMealByTime() {
+      const h = new Date().getHours();
+      if (h >= 5 && h < 10) return "breakfast";
+      if (h >= 10 && h < 16) return "lunch";
+      return "dinner";
+    }
+
+    function getDailySeedIndex(meal, len) {
+      const key = `${getTodayKey()}-${meal}`;
+      let hash = 0;
+      for (let i = 0; i < key.length; i++) {
+        hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+      }
+      return hash % len;
+    }
+
+    const mealLabelMap = { breakfast: "早餐", lunch: "午餐", dinner: "晚餐" };
+    let currentMeal = getDefaultMealByTime();
+    let currentRecipeIdx = getDailySeedIndex(currentMeal, recipeBook[currentMeal].length);
+
+    const mealTabsEl = document.getElementById("mealTabs");
+    const recipeBodyEl = document.getElementById("recipeBody");
+    const recipeTitleEl = document.getElementById("recipeTitle");
+    const recipeMetaEl = document.getElementById("recipeMeta");
+    const recipeSummaryEl = document.getElementById("recipeSummary");
+    const recipeIngredientsEl = document.getElementById("recipeIngredients");
+    const recipeStepsEl = document.getElementById("recipeSteps");
+    const recipeTagBadgeEl = document.getElementById("recipeTagBadge");
+    const recipePickedNoteEl = document.getElementById("recipePickedNote");
+
+    function loadPickedMap() {
+      try {
+        const raw = localStorage.getItem(`light-jy-picked-${getTodayKey()}`);
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function savePickedMeal(meal, dishName) {
+      const map = loadPickedMap();
+      map[meal] = dishName;
+      localStorage.setItem(`light-jy-picked-${getTodayKey()}`, JSON.stringify(map));
+    }
+
+    function renderPickedStatus() {
+      const picked = loadPickedMap();
+      const chosen = picked[currentMeal];
+      if (chosen) {
+        recipePickedNoteEl.textContent = `今日${mealLabelMap[currentMeal]}已定：${chosen}`;
+      } else {
+        recipePickedNoteEl.textContent = "";
+      }
+    }
+
+    function renderRecipe(animate = false) {
+      const list = recipeBook[currentMeal];
+      const recipe = list[currentRecipeIdx];
+      const dailyIdx = getDailySeedIndex(currentMeal, list.length);
+
+      mealTabsEl.querySelectorAll(".meal-tab").forEach((tab) => {
+        tab.classList.toggle("active", tab.dataset.meal === currentMeal);
+      });
+
+      const applyContent = () => {
+        recipeTitleEl.textContent = recipe.name;
+        recipeTagBadgeEl.textContent = currentRecipeIdx === dailyIdx ? "今日推荐" : "随心换菜";
+        recipeMetaEl.innerHTML = `
+          <span class="recipe-pill highlight">⏱️ ${recipe.time}</span>
+          <span class="recipe-pill">🔥 ${recipe.level}</span>
+          <span class="recipe-pill">🍽️ ${recipe.style}</span>
+        `;
+        recipeSummaryEl.textContent = recipe.summary;
+        recipeIngredientsEl.innerHTML = recipe.ingredients
+          .map((item) => `<span class="ingredient-chip">${item}</span>`)
+          .join("");
+        recipeStepsEl.innerHTML = recipe.steps
+          .map((step, i) => `<li class="recipe-step"><span class="step-num">${i + 1}</span><span>${step}</span></li>`)
+          .join("");
+        renderPickedStatus();
+      };
+
+      if (animate) {
+        recipeBodyEl.classList.add("switching");
+        setTimeout(() => {
+          applyContent();
+          recipeBodyEl.classList.remove("switching");
+        }, 160);
+      } else {
+        applyContent();
+      }
+    }
+
+    mealTabsEl.addEventListener("click", (e) => {
+      const tab = e.target.closest(".meal-tab");
+      if (!tab || tab.dataset.meal === currentMeal) return;
+      currentMeal = tab.dataset.meal;
+      currentRecipeIdx = getDailySeedIndex(currentMeal, recipeBook[currentMeal].length);
+      renderRecipe(true);
+    });
+
+    document.getElementById("shuffleRecipeBtn").addEventListener("click", (e) => {
+      const list = recipeBook[currentMeal];
+      let nextIdx;
+      do {
+        nextIdx = Math.floor(Math.random() * list.length);
+      } while (nextIdx === currentRecipeIdx && list.length > 1);
+      currentRecipeIdx = nextIdx;
+      renderRecipe(true);
+      spawnEmojis(e.clientX, e.clientY, ["🍳", "🎲", "✨"]);
+    });
+
+    document.getElementById("pickRecipeBtn").addEventListener("click", (e) => {
+      const recipe = recipeBook[currentMeal][currentRecipeIdx];
+      savePickedMeal(currentMeal, recipe.name);
+      renderPickedStatus();
+      spawnEmojis(e.clientX, e.clientY, ["😋", "🥢", "✨", "🎉"]);
+    });
+
+    renderRecipe(false);
   </script>
 </body>
 </html>
